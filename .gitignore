@@ -1,0 +1,11 @@
+.tools/
+.gradle/
+build/
+run/
+.idea/
+*.iml
+.DS_Store
+
+# Not part of the public repository
+CLAUDE_TASK.md
+modrinth/hojobul-share-entry.json

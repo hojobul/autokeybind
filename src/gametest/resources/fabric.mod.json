@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "agt",
+  "version": "1.0.0",
+  "name": "GameTest",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["io.hojobul.autokeybind.gametest.AgtMod"],
+    "fabric-client-gametest": ["io.hojobul.autokeybind.gametest.AutoKeybindGameTest"]
+  },
+  "depends": {
+    "autokeybind": "*",
+    "fabric-api": "*"
+  }
+}

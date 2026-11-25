@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "autokeybind",
+  "version": "${version}",
+  "name": "AutoKeybind",
+  "description": "Auto-assigns memorable keys to the mod key bindings you select (with preview, backup and undo), plus auto attack / use / walk with safety stops.",
+  "authors": ["HOJOBUL"],
+  "license": "MIT",
+  "icon": "assets/autokeybind/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["io.hojobul.autokeybind.AutoKeybindClient"]
+  },
+  "mixins": ["autokeybind.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

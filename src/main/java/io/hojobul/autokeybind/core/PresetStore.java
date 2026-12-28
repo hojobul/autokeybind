@@ -30,11 +30,17 @@ public final class PresetStore {
 
     public Path file() { return file; }
 
-    /** A corrupt file is renamed to {@code *.corrupt-<time>} and treated as empty. */
+    /**
+     * A corrupt file is renamed to {@code *.corrupt-<time>} and treated as empty. A {@code null} or
+     * id-less entry left in a hand-edited file is dropped, so the preset preview never crashes on it.
+     */
     public void load() throws IOException {
         Data loaded = JsonFiles.read(file, Data.class);
         data = loaded == null || loaded.presets == null ? new Data() : loaded;
         data.presets.removeIf(p -> p == null || p.name() == null || p.entries() == null);
+        data.presets.replaceAll(p -> new Preset(p.name(), p.createdAtEpochMs(), p.entries().stream()
+                .filter(e -> e != null && e.mappingId() != null)
+                .toList()));
     }
 
     public List<Preset> all() { return List.copyOf(data.presets); }

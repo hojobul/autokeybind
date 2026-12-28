@@ -54,10 +54,19 @@ public final class SelectionState {
         mappingIds.clear();
     }
 
-    /** Drops selections that no longer exist (e.g. a mod was removed). */
+    /**
+     * Drops selections that no longer exist (e.g. a mod was removed). Both the individual mappings
+     * and the ticked categories are kept only while they are still present: a category whose mod
+     * disappears must not come back ticked if a mod with the same category key is installed later.
+     */
     public void retainOnly(Collection<MappingInfo> existing) {
         Set<String> ids = new LinkedHashSet<>();
-        for (MappingInfo m : existing) ids.add(m.id());
+        Set<String> categoryKeysStillPresent = new LinkedHashSet<>();
+        for (MappingInfo m : existing) {
+            ids.add(m.id());
+            categoryKeysStillPresent.add(m.categoryKey());
+        }
         mappingIds.retainAll(ids);
+        categoryKeys.retainAll(categoryKeysStillPresent);
     }
 }

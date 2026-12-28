@@ -38,6 +38,14 @@ public final class PresetPlanner {
 
         List<PreviewRow> rows = new ArrayList<>();
         Set<KeySpec> usedByPreset = new HashSet<>();
+        // A preset entry that is already at its wanted key stays there, so it holds that key before
+        // any other entry is looked at: a changed entry wanting the same key clashes with it whatever
+        // order the entries are listed in.
+        for (Map.Entry<String, KeySpec> w : wanted.entrySet()) {
+            MappingInfo info = byId.get(w.getKey());
+            KeySpec spec = w.getValue();
+            if (!options.isLocked(info.id()) && !spec.isUnbound() && spec.equals(info.current())) usedByPreset.add(spec);
+        }
         for (Map.Entry<String, KeySpec> w : wanted.entrySet()) {
             MappingInfo info = byId.get(w.getKey());
             KeySpec spec = w.getValue();
@@ -45,9 +53,10 @@ public final class PresetPlanner {
                 rows.add(new PreviewRow(info, info.current(), PreviewRow.Status.LOCKED));
                 continue;
             }
-            boolean taken = !spec.isUnbound() && (occupied.contains(spec) || !usedByPreset.add(spec));
+            boolean unchanged = spec.equals(info.current());
+            boolean taken = !spec.isUnbound() && (occupied.contains(spec) || (!unchanged && !usedByPreset.add(spec)));
             PreviewRow.Status status;
-            if (spec.equals(info.current())) status = PreviewRow.Status.UNCHANGED;
+            if (unchanged) status = PreviewRow.Status.UNCHANGED;
             else status = taken ? PreviewRow.Status.PRESET_CONFLICT : PreviewRow.Status.PRESET;
             rows.add(new PreviewRow(info, spec, status));
         }

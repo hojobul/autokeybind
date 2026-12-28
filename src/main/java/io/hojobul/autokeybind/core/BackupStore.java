@@ -50,10 +50,28 @@ public final class BackupStore {
 
     public Path file() { return file; }
 
-    /** Loads from disk; a corrupt file is renamed to {@code *.corrupt-<time>} and treated as empty. */
+    /**
+     * Loads from disk; a corrupt file is renamed to {@code *.corrupt-<time>} and treated as empty.
+     * Snapshots or entries with missing content (e.g. a {@code null} left in a hand-edited file) are
+     * dropped here, so the restore screen never meets a snapshot it cannot read later.
+     */
     public void load() throws IOException {
         Data loaded = JsonFiles.read(file, Data.class);
-        data = loaded == null || loaded.snapshots == null ? new Data() : loaded;
+        if (loaded == null || loaded.snapshots == null) {
+            data = new Data();
+            return;
+        }
+        List<Snapshot> snapshots = new ArrayList<>();
+        for (Snapshot s : loaded.snapshots) {
+            if (s == null || s.entries() == null) continue;
+            List<Entry> entries = new ArrayList<>();
+            for (Entry e : s.entries()) {
+                if (e != null && e.mappingId() != null) entries.add(e);
+            }
+            snapshots.add(new Snapshot(s.createdAtEpochMs(), s.reason(), List.copyOf(entries)));
+        }
+        loaded.snapshots = snapshots;
+        data = loaded;
     }
 
     public boolean hasBackup() { return !data.snapshots.isEmpty(); }
